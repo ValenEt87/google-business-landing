@@ -80,6 +80,7 @@ const lucia: SiteContentInput = {
     description:
       "Soy Licenciada en Psicología por la Universidad de Buenos Aires y trabajo con adultos y adolescentes desde un enfoque integrativo.\n\nAcompaño procesos de ansiedad, estrés, cambios vitales y vínculos. Creo en una terapia clara, sin vueltas, en la que entiendas qué estamos haciendo y para qué.\n\nAtiendo en un consultorio en Palermo y también online, para que puedas sostener el espacio estés donde estés.",
   },
+  cta: { label: "Pedir turno", action: "whatsapp", url: "", message: "¡Hola Lucía! Quería pedir un turno.", title: "" },
   brand: { primaryColor: "#4F7A6A" },
   contact: {
     whatsapp: "5491100000000",

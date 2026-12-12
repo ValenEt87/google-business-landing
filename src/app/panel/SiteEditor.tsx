@@ -8,7 +8,7 @@ import { saveSite, setPublished } from "./actions"
 
 type Props = {
   site: { id: string; slug: string; theme: string; published: boolean; content: SiteContent }
-  themes: { id: string; name: string }[]
+  themes: { id: string; name: string; palette: { name: string; value: string }[] }[]
   host: string
 }
 
@@ -182,7 +182,28 @@ export default function SiteEditor({ site, themes, host }: Props) {
               ))}
             </select>
           </Field>
-          <Field label="Color principal" hint="Se usa en botones y detalles. El texto del botón se ajusta solo para que se lea bien.">
+          <Field label="Color principal" hint="Elegí uno de los colores pensados para el tema, u otro si tenés el de tu marca.">
+            {(themes.find((t) => t.id === theme)?.palette.length ?? 0) > 0 && (
+              <div className="mb-2 flex flex-wrap gap-2">
+                {themes
+                  .find((t) => t.id === theme)
+                  ?.palette.map((c) => {
+                    const selected = content.brand.primaryColor.toUpperCase() === c.value.toUpperCase()
+                    return (
+                      <button
+                        key={c.value}
+                        type="button"
+                        title={c.name}
+                        aria-label={`Color ${c.name}`}
+                        aria-pressed={selected}
+                        onClick={() => update((ct) => ({ ...ct, brand: { primaryColor: c.value.toUpperCase() } }))}
+                        className={`h-9 w-9 rounded-full border-2 transition ${selected ? "border-stone-900 ring-2 ring-white ring-inset" : "border-transparent hover:scale-105"}`}
+                        style={{ background: c.value }}
+                      />
+                    )
+                  })}
+              </div>
+            )}
             <div className="flex items-center gap-3">
               <input
                 type="color"
@@ -205,7 +226,7 @@ export default function SiteEditor({ site, themes, host }: Props) {
                   className="rounded-full px-4 py-2 text-sm font-medium"
                   style={{ background: content.brand.primaryColor, color: onColor(content.brand.primaryColor) }}
                 >
-                  Pedir turno
+                  {content.cta.label || "Pedir turno"}
                 </span>
               )}
             </div>
@@ -285,10 +306,62 @@ export default function SiteEditor({ site, themes, host }: Props) {
         </div>
       </Card>
 
+      {/* Botón principal */}
+      <Card title="Botón principal" description="El botón que más se ve en tu web: en la portada, al final y en celular.">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Texto del botón" hint="Ej: Pedir turno, Reservar, Consultar">
+            <input
+              value={content.cta.label}
+              maxLength={30}
+              onChange={(e) => update((c) => ({ ...c, cta: { ...c.cta, label: e.target.value } }))}
+              className={inputClass}
+            />
+          </Field>
+          <Field label="¿Qué hace?">
+            <select
+              value={content.cta.action}
+              onChange={(e) => update((c) => ({ ...c, cta: { ...c.cta, action: e.target.value as "whatsapp" | "link" } }))}
+              className={inputClass}
+            >
+              <option value="whatsapp">Abre WhatsApp</option>
+              <option value="link">Abre un link (agenda online, formulario…)</option>
+            </select>
+          </Field>
+        </div>
+        {content.cta.action === "whatsapp" ? (
+          <Field label="Mensaje que se escribe solo (opcional)" hint="Así la persona no arranca de cero. Ej: ¡Hola! Quería pedir un turno.">
+            <input
+              value={content.cta.message}
+              maxLength={200}
+              onChange={(e) => update((c) => ({ ...c, cta: { ...c.cta, message: e.target.value } }))}
+              className={inputClass}
+            />
+            {!content.contact.whatsapp && <span className="text-xs text-red-700">Cargá tu número de WhatsApp en “Contacto y redes”.</span>}
+          </Field>
+        ) : (
+          <Field label="Link" hint="Ej: tu Calendly, Google Calendar o un formulario.">
+            <input
+              value={content.cta.url}
+              placeholder="https://..."
+              onChange={(e) => update((c) => ({ ...c, cta: { ...c.cta, url: e.target.value } }))}
+              className={inputClass}
+            />
+          </Field>
+        )}
+        <Field label="Título del cierre (opcional)" hint="La frase grande al final de la web. Por defecto: ¿Querés pedir un turno?">
+          <input
+            value={content.cta.title}
+            maxLength={80}
+            onChange={(e) => update((c) => ({ ...c, cta: { ...c.cta, title: e.target.value } }))}
+            className={inputClass}
+          />
+        </Field>
+      </Card>
+
       {/* Galería */}
       <Card
         title="Galería"
-        description="Por ahora, pegá links de imágenes (hasta 12). La subida de fotos llega en una próxima etapa."
+        description="Fotos tuyas o de tu espacio. En el tema Bienestar se muestran hasta 4, junto a “Sobre mí”. Por ahora, pegá links de imágenes."
         toggle={<Toggle checked={gallery.enabled} onChange={(enabled) => setSection("gallery", { enabled })} />}
       >
         {gallery.images.map((url, i) => (

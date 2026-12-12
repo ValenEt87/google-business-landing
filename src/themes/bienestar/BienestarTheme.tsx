@@ -9,7 +9,7 @@ import "./bienestar.css"
 import Link from "next/link"
 import type { CSSProperties } from "react"
 import { mix, onColor, readableOn } from "@/lib/color"
-import { DAYS, DAY_LABELS, type Day, type SiteContent } from "@/lib/site-content"
+import { DAYS, DAY_LABELS, primaryActionHref, whatsappHref, type Day, type SiteContent } from "@/lib/site-content"
 import { FacebookIcon, GlobeIcon, InstagramIcon, MailIcon, PhoneIcon, PinIcon, WhatsappIcon } from "../base/icons"
 import AbstractShape from "./AbstractShape"
 
@@ -74,7 +74,7 @@ function Arrow() {
   )
 }
 
-function PrimaryButton({ href, children }: { href: string; children: React.ReactNode }) {
+function PrimaryButton({ href, whatsapp, children }: { href: string; whatsapp: boolean; children: React.ReactNode }) {
   return (
     <a
       href={href}
@@ -82,7 +82,7 @@ function PrimaryButton({ href, children }: { href: string; children: React.React
       rel="noopener noreferrer"
       className="tb-button inline-flex items-center gap-2.5 rounded-full bg-[var(--tb-primary)] px-6 py-3.5 font-medium text-[var(--tb-on-primary)] transition hover:brightness-95"
     >
-      <WhatsappIcon size={18} />
+      {whatsapp && <WhatsappIcon size={18} />}
       {children}
       <Arrow />
     </a>
@@ -98,11 +98,13 @@ function SectionTitle({ children, id }: { children: React.ReactNode; id?: string
 }
 
 export default function BienestarTheme({ content }: { content: SiteContent }) {
-  const { business, contact, sections, brand } = content
+  const { business, contact, sections, brand, cta } = content
   const { gallery, services, hours, location, faq, testimonials } = sections
   const solo = business.aboutTitle === "mi"
-  const wa = contact.whatsapp ? `https://wa.me/${contact.whatsapp}` : ""
-  const ctaLabel = "Pedir turno"
+  // Acción principal (configurable en el panel): WhatsApp con mensaje armado o un link externo
+  const wa = primaryActionHref(content)
+  const ctaIsWhatsapp = !(cta.action === "link" && cta.url)
+  const ctaLabel = cta.label
   const images = gallery.enabled ? gallery.images.slice(0, 4) : []
   const schedule = hours.enabled ? groupSchedule(hours.schedule) : []
   const modality = [business.modality.online && "Online", business.modality.presencial && "Presencial"].filter(Boolean) as string[]
@@ -148,7 +150,7 @@ export default function BienestarTheme({ content }: { content: SiteContent }) {
               </ul>
             )}
             <div className="mt-9 flex flex-wrap items-center gap-5">
-              {wa && <PrimaryButton href={wa}>{ctaLabel}</PrimaryButton>}
+              {wa && <PrimaryButton href={wa} whatsapp={ctaIsWhatsapp}>{ctaLabel}</PrimaryButton>}
               {services.enabled && services.items.length > 0 && (
                 <a href="#servicios" className="text-[15px] font-medium text-[var(--tb-primary-ink)] underline-offset-4 hover:underline">
                   Ver servicios
@@ -164,45 +166,71 @@ export default function BienestarTheme({ content }: { content: SiteContent }) {
           </div>
         </section>
 
-        {/* Sobre mí / nosotros */}
-        {business.description && (
-          <section className="grid gap-6 py-20 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
-            <SectionTitle>{solo ? "Sobre mí" : "Sobre nosotros"}</SectionTitle>
-            <p className="max-w-[62ch] whitespace-pre-line text-lg leading-[1.7] text-[var(--tb-ink)]/90">{business.description}</p>
-          </section>
-        )}
-
-        {/* Servicios */}
-        {services.enabled && services.items.length > 0 && (
-          <section className="py-20" aria-labelledby="servicios">
-            <SectionTitle id="servicios">{services.title || "Servicios"}</SectionTitle>
-            <div className="mt-10 grid gap-4 md:grid-cols-2">
-              {services.items.map((item, i) => (
-                <article key={item.name + i} className="flex flex-col rounded-[32px] bg-[var(--tb-surface)] p-7 md:p-8">
-                  <h3 className="tb-heading text-xl">{item.name}</h3>
-                  {item.description && <p className="mt-3 leading-relaxed text-[var(--tb-muted)]">{item.description}</p>}
-                  {item.price && (
-                    <span className="mt-6 self-start rounded-full bg-[var(--tb-primary-softer)] px-3.5 py-1 text-sm font-medium text-[var(--tb-primary-ink)]">
-                      {item.price}
-                    </span>
-                  )}
-                </article>
-              ))}
+        {/* Sobre mí / nosotros — las fotos de la galería acompañan acá, con contexto */}
+        {(business.description || images.length > 0) && (
+          <section className="grid gap-8 py-20 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
+            <div>
+              <SectionTitle>{solo ? "Sobre mí" : "Sobre nosotros"}</SectionTitle>
+              {images.length > 0 && (
+                <div className="mt-10 hidden grid-cols-2 gap-3 md:grid">
+                  {images.map((src, i) => (
+                    <div key={src + i} className="tb-photo aspect-[4/5] rounded-[28px]">
+                      <img src={src} alt={`${business.name} — foto ${i + 1}`} loading="lazy" />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            <div>
+              {business.description && (
+                <p className="max-w-[62ch] whitespace-pre-line text-lg leading-[1.7] text-[var(--tb-ink)]/90">{business.description}</p>
+              )}
+              {images.length > 0 && (
+                <div className="mt-10 grid grid-cols-2 gap-3 md:hidden">
+                  {images.map((src, i) => (
+                    <div key={src + i} className="tb-photo aspect-[4/5] rounded-[24px]">
+                      <img src={src} alt={`${business.name} — foto ${i + 1}`} loading="lazy" />
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </section>
         )}
 
-        {/* Galería (secundaria: 2 a 4 fotos) */}
-        {images.length > 0 && (
-          // Mismo ritmo de columnas que "Sobre mí": las fotos acompañan, no protagonizan
-          <section className="grid gap-6 py-10 md:grid-cols-[0.8fr_1.2fr] md:gap-16" aria-label="Fotos">
-            <div className="hidden md:block" />
-            <div className="grid grid-cols-2 gap-4">
-              {images.map((src, i) => (
-                <div key={src + i} className="tb-photo aspect-[4/5] rounded-[32px]">
-                  <img src={src} alt={`${business.name} — foto ${i + 1}`} loading="lazy" />
-                </div>
-              ))}
+        {/* Servicios: numerados y accionables (cada uno lleva a consultar por WhatsApp con el servicio ya escrito) */}
+        {services.enabled && services.items.length > 0 && (
+          <section className="py-20" aria-labelledby="servicios">
+            <SectionTitle id="servicios">{services.title || "Servicios"}</SectionTitle>
+            <div className="mt-10 grid gap-4 md:grid-cols-2">
+              {services.items.map((item, i) => {
+                const ask = whatsappHref(contact.whatsapp, `¡Hola! Quería consultar por: ${item.name}`)
+                return (
+                  <article
+                    key={item.name + i}
+                    className="group flex flex-col rounded-[32px] bg-[var(--tb-surface)] p-7 transition-colors duration-300 hover:bg-[var(--tb-primary-softer)] md:p-8"
+                  >
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="tb-heading text-sm tabular-nums text-[var(--tb-primary-ink)]">{String(i + 1).padStart(2, "0")}</span>
+                      {item.price && (
+                        <span className="rounded-full border border-[var(--tb-border)] bg-[var(--tb-bg)] px-3.5 py-1 text-sm">{item.price}</span>
+                      )}
+                    </div>
+                    <h3 className="tb-heading mt-8 text-2xl leading-snug">{item.name}</h3>
+                    {item.description && <p className="mt-3 leading-relaxed text-[var(--tb-muted)]">{item.description}</p>}
+                    {ask && (
+                      <a
+                        href={ask}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="tb-button mt-auto inline-flex items-center gap-2 self-start pt-8 text-[15px] font-medium text-[var(--tb-primary-ink)]"
+                      >
+                        Consultar <Arrow />
+                      </a>
+                    )}
+                  </article>
+                )
+              })}
             </div>
           </section>
         )}
@@ -282,14 +310,17 @@ export default function BienestarTheme({ content }: { content: SiteContent }) {
         {/* Cierre: llamado a la acción + contacto */}
         <section className="py-20">
           <div className="rounded-[48px] bg-[var(--tb-primary-soft)] px-8 py-14 text-center md:px-16 md:py-20">
-            <h2 className="tb-heading mx-auto max-w-xl text-3xl md:text-5xl">¿Querés pedir un turno?</h2>
+            <h2 className="tb-heading mx-auto max-w-xl text-3xl md:text-5xl">{cta.title || "¿Querés pedir un turno?"}</h2>
             <p className="mx-auto mt-5 max-w-md text-lg text-[var(--tb-ink)]/75">
-              {solo ? "Escribime" : "Escribinos"}
-              {wa ? " por WhatsApp" : ""} y coordinamos un horario.
+              {ctaIsWhatsapp
+                ? `${solo ? "Escribime" : "Escribinos"}${contact.whatsapp ? " por WhatsApp" : ""} y coordinamos un horario.`
+                : "Elegí el día y el horario que mejor te queden."}
             </p>
             {wa && (
               <div className="mt-9 flex justify-center">
-                <PrimaryButton href={wa}>{ctaLabel}</PrimaryButton>
+                <PrimaryButton href={wa} whatsapp={ctaIsWhatsapp}>
+                  {ctaLabel}
+                </PrimaryButton>
               </div>
             )}
           </div>
@@ -353,7 +384,7 @@ export default function BienestarTheme({ content }: { content: SiteContent }) {
           rel="noopener noreferrer"
           className="fixed inset-x-4 bottom-4 z-40 flex items-center justify-center gap-2.5 rounded-full bg-[var(--tb-primary)] py-4 font-medium text-[var(--tb-on-primary)] shadow-[0_10px_30px_-10px_rgba(43,39,36,0.45)] md:hidden"
         >
-          <WhatsappIcon size={18} /> {ctaLabel}
+          {ctaIsWhatsapp && <WhatsappIcon size={18} />} {ctaLabel}
         </a>
       )}
     </div>

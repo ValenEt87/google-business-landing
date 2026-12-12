@@ -14,6 +14,8 @@ export type Theme = {
   name: string
   description: string
   component: ComponentType<{ content: SiteContent }>
+  /** Colores curados que funcionan bien con el tema (el dueño igual puede elegir otro) */
+  palette: { name: string; value: string }[]
 }
 
 export const THEMES: Record<string, Theme> = {
@@ -22,12 +24,21 @@ export const THEMES: Record<string, Theme> = {
     name: "Bienestar",
     description: "Para profesionales y bienestar: cercano, claro y confiable.",
     component: BienestarTheme,
+    palette: [
+      { name: "Salvia", value: "#4F7A6A" },
+      { name: "Petróleo", value: "#2F5D6E" },
+      { name: "Terracota", value: "#B8664A" },
+      { name: "Ciruela", value: "#6E4A6B" },
+      { name: "Ocre", value: "#9A7448" },
+      { name: "Grafito", value: "#4A4744" },
+    ],
   },
   base: {
     id: "base",
     name: "Base (provisorio)",
     description: "Tema de transición basado en el diseño anterior.",
     component: BaseTheme,
+    palette: [],
   },
 }
 

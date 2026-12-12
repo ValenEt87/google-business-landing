@@ -56,6 +56,16 @@ export const siteContentSchema = z.object({
       .object({ online: z.boolean().default(false), presencial: z.boolean().default(false) })
       .default({ online: false, presencial: false }),
   }),
+  // Botón principal: texto editable y qué hace (WhatsApp con mensaje armado, o un link: agenda, formulario, etc.)
+  cta: z
+    .object({
+      label: z.string().trim().min(1).max(30).default("Pedir turno"),
+      action: z.enum(["whatsapp", "link"]).default("whatsapp"),
+      url: optionalUrl,
+      message: optionalText(200),
+      title: optionalText(80),
+    })
+    .default({ label: "Pedir turno", action: "whatsapp", url: "", message: "", title: "" }),
   // Personalización visual que elige el dueño sobre el tema
   brand: z.object({ primaryColor: hexColor.default(DEFAULT_PRIMARY_COLOR) }).default({ primaryColor: DEFAULT_PRIMARY_COLOR }),
   contact: z.object({
@@ -143,6 +153,7 @@ export function emptySiteContent(name = ""): SiteContent {
       photo: "",
       modality: { online: false, presencial: false },
     },
+    cta: { label: "Pedir turno", action: "whatsapp", url: "", message: "", title: "" },
     brand: { primaryColor: DEFAULT_PRIMARY_COLOR },
     contact: { whatsapp: "", phone: "", email: "", instagram: "", facebook: "", website: "" },
     sections: {
@@ -160,4 +171,20 @@ export function emptySiteContent(name = ""): SiteContent {
 export function parseSiteContent(raw: unknown): SiteContent | null {
   const result = siteContentSchema.safeParse(raw)
   return result.success ? result.data : null
+}
+
+/**
+ * Adónde lleva el botón principal. Si eligió "link" pero no cargó la URL, cae a WhatsApp;
+ * si tampoco hay WhatsApp, no hay botón.
+ */
+export function primaryActionHref(content: SiteContent): string {
+  const { cta, contact } = content
+  if (cta.action === "link" && cta.url) return cta.url
+  if (contact.whatsapp) return whatsappHref(contact.whatsapp, cta.message)
+  return ""
+}
+
+export function whatsappHref(number: string, message = ""): string {
+  if (!number) return ""
+  return `https://wa.me/${number}${message ? `?text=${encodeURIComponent(message)}` : ""}`
 }
