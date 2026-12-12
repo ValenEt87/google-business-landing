@@ -25,19 +25,24 @@ Next 16 + Prisma 7 + login simple con Google, modelo `Site` (slug, estado, tema,
 
 ## Etapa 2 — Primer tema: profesionales y bienestar
 
+**Brief de diseño completo:** [`docs/temas/bienestar.md`](temas/bienestar.md) (decisiones, tipografías, colores, estructura por sección y cambios de datos).
+
 **Decisiones ya tomadas:**
-- Se lanza con **1 tema muy bien hecho**. Rubro: **profesionales y bienestar** (psicólogos, terapeutas, coaches, estudios).
+- Se lanza con **1 tema muy bien hecho** (id `bienestar`). Rubro: **profesionales y bienestar** (psicólogos, terapeutas, coaches, estudios).
 - Los temas futuros comparten **la misma estructura** y cambian el estilo (tipografía, colores, detalles).
 - El dueño personaliza **tema + color principal**.
+- Profesional y confiable · sans redondeada · portada dividida texto + foto · acción principal WhatsApp · neutros cálidos · formas muy redondeadas · sin foto → forma abstracta con el color principal.
 
-**Antes de arrancar (Valentín):** diseño del tema en Figma o Framer, escritorio y celular, con todas las secciones (portada, sobre nosotros, servicios, horarios, ubicación, testimonios, galería, contacto, footer), en una versión con todas activas y otra mínima.
+**Antes de arrancar (Valentín):** diseño del tema en Figma o Framer siguiendo el brief: escritorio y celular, versión completa y mínima, portada con y sin foto.
 
 **Alcance:**
 - Implementar el tema replicando el diseño con fidelidad.
 - Sistema de estilos por tema con variables CSS (tipografía, colores, radios, espaciados), para que los temas siguientes sean "otra configuración" sobre la misma estructura.
-- Campo de **color principal** en el contenido (schema + editor) con chequeo automático de contraste para que el texto siga siendo legible.
+- Cambios en `SiteContent` (schema, `emptySiteContent()`, editor, tema `base` y migración de los sitios guardados): `primaryColor`, imagen de portada, modalidad (`online`/`presencial`), título "Sobre mí / Sobre nosotros" y sección opcional `faq`.
+- **Color principal** con chequeo automático de contraste para que el texto siga siendo legible.
 - Fuentes autoalojadas.
 - Selector de tema en el panel con miniatura.
+- Botón flotante de WhatsApp en celular.
 
 **Listo cuando:** el tema se ve igual al diseño en escritorio y celular, funciona con secciones vacías u ocultas, y cambiar el color principal no rompe la legibilidad.
 
