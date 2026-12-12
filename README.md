@@ -1,36 +1,54 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Autores
 
-## Getting Started
+Plataforma de [Alba Estudios](#) para que emprendimientos y marcas que recién arrancan tengan su web gratis: el dueño ingresa con Google, carga su información, elige un tema y publica.
 
-First, run the development server:
+**Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind 4 · NextAuth (Google) · Prisma 7 + PostgreSQL (Neon) · zod
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Cómo está armado
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+| Ruta | Qué es |
+|---|---|
+| `/` | Portada de Autores |
+| `/login` | Ingreso con Google |
+| `/panel` | Panel del dueño: crear y editar su web, publicar |
+| `/panel/vista-previa` | Vista previa privada (aunque esté en borrador) |
+| `/[slug]` | Web pública de cada negocio (renderizada en el servidor, con caché) |
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Contenido:** cada sitio guarda su contenido en un JSON validado con zod → `src/lib/site-content.ts`. Panel, temas y (más adelante) la IA trabajan sobre esa misma estructura.
+- **Temas:** `src/themes/`. Cada tema es un componente que recibe el contenido. Por ahora hay un tema provisorio, `base`. Para sumar uno nuevo, ver `src/themes/index.ts`.
+- **Secciones:** fijas (portada, sobre nosotros, contacto) y opcionales que el dueño activa (galería, productos/servicios, horarios, ubicación, testimonios).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Puesta en marcha (local)
 
-## Learn More
+1. Instalar dependencias: `npm install`
+2. Copiar `.env.example` a `.env` y completar los valores (ver abajo).
+3. Aplicar migraciones: `npm run db:migrate`
+4. (Opcional) Cargar el sitio de ejemplo: `npm run db:seed` → `http://localhost:3000/crecia-bolleria`
+5. Levantar: `npm run dev`
 
-To learn more about Next.js, take a look at the following resources:
+### Variables de entorno
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Variable | De dónde sale |
+|---|---|
+| `DATABASE_URL` | Neon → tu proyecto → Connection string |
+| `NEXTAUTH_URL` | `http://localhost:3000` en local; la URL pública en producción |
+| `NEXTAUTH_SECRET` | `openssl rand -base64 32` |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google Cloud Console → APIs y servicios → Credenciales |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Google OAuth
 
-## Deploy on Vercel
+En Google Cloud Console, en el cliente OAuth:
+- **Orígenes autorizados:** `http://localhost:3000` (y la URL de producción)
+- **URIs de redirección:** `http://localhost:3000/api/auth/callback/google` (y `https://TU-DOMINIO/api/auth/callback/google`)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Solo pedimos email y perfil, así que no hace falta verificar la app con Google.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Scripts
+
+| Script | Qué hace |
+|---|---|
+| `npm run dev` | Servidor de desarrollo |
+| `npm run build` | Genera el cliente de Prisma y compila |
+| `npm run lint` / `npm run typecheck` | Chequeos de código |
+| `npm run db:migrate` | Aplica las migraciones pendientes |
+| `npm run db:seed` | Carga el sitio de ejemplo |

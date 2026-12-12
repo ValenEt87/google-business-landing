@@ -1,33 +1,41 @@
+// Autores — modelo de datos
+// El contenido de cada sitio vive en `content` (JSON) y se valida con zod
+// en src/lib/site-content.ts. Así los temas y la IA trabajan sobre la misma estructura.
+
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 model User {
-  id         String     @id @default(cuid())
-  email      String     @unique
-  name       String?
-  image      String?
-  businesses Business[]
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  image     String?
+  createdAt DateTime @default(now())
+  sites     Site[]
 }
 
-model Business {
-  id          String   @id @default(cuid())
-  title       String
-  phone       String?
-  address     String?
-  category    String?
-  rating      Float?
-  reviewCount Int?
-  coverImage  String?
-  images      String[]
-  mapEmbedUrl String?
-  hours       Json?
+enum SiteStatus {
+  DRAFT
+  PUBLISHED
+}
 
-  userId String
-  user   User @relation(fields: [userId], references: [id])
+model Site {
+  id        String     @id @default(cuid())
+  slug      String     @unique
+  status    SiteStatus @default(DRAFT)
+  theme     String     @default("base")
+  content   Json
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  ownerId String
+  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId])
 }
