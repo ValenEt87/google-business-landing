@@ -136,7 +136,7 @@ export default function BaseTheme({ content }: Props) {
         {/* Sobre nosotros */}
         {business.description && (
           <section className="my-20 max-w-3xl">
-            <h2 className="mb-4 text-3xl">Sobre nosotros</h2>
+            <h2 className="mb-4 text-3xl">{business.aboutTitle === "mi" ? "Sobre mí" : "Sobre nosotros"}</h2>
             <p className="whitespace-pre-line leading-relaxed text-stone-700">{business.description}</p>
           </section>
         )}

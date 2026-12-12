@@ -43,8 +43,8 @@ Next.js 16 (App Router) · React 19 · TypeScript estricto · Tailwind 4 · Next
 | `/[slug]` | `src/app/[slug]/page.tsx` | Web pública: render en servidor, caché (ISR), metadatos y JSON-LD |
 
 - **Contenido:** `src/lib/site-content.ts` define `siteContentSchema` (zod). Es la fuente de verdad que comparten panel, temas e IA. Si se agrega un campo: actualizar el schema, `emptySiteContent()`, el editor y los temas.
-- **Secciones:** fijas (portada, sobre nosotros, contacto) y opcionales con `enabled` (galería, servicios, horarios, ubicación, testimonios).
-- **Temas:** `src/themes/`. Registro en `src/themes/index.ts`; cada tema es un componente que recibe `{ content }`. Hoy existe solo `base` (provisorio, basado en el diseño anterior).
+- **Secciones:** fijas (portada, sobre mí/nosotros, contacto) y opcionales con `enabled` (galería, servicios, horarios, ubicación, preguntas frecuentes, testimonios). Además: `brand.primaryColor`, `business.photo`, `business.modality`, `business.aboutTitle`.
+- **Temas:** `src/themes/`. Registro en `src/themes/index.ts`; cada tema es un componente que recibe `{ content }`. `bienestar` es el tema principal (brief en `docs/temas/bienestar.md`); `base` es el provisorio anterior. El color principal se adapta con `src/lib/color.ts` (contraste automático).
 - **Slugs:** `src/lib/slug.ts` (validación + palabras reservadas). Si se agrega una ruta nueva en `src/app/`, sumarla a `RESERVED_SLUGS`.
 - **Auth:** `src/lib/auth.ts` (`authOptions`, `getCurrentUser()`). Toda Server Action verifica sesión y que el sitio sea del usuario.
 - **Caché:** al guardar o publicar se llama `revalidatePath` para `/<slug>`.

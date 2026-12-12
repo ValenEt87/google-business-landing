@@ -60,7 +60,7 @@ export default async function PanelPage({ searchParams }: { searchParams: Promis
               published: site.status === "PUBLISHED",
               content: parseSiteContent(site.content) ?? emptySiteContent(""),
             }}
-            themes={Object.values(THEMES).map(({ id, name }) => ({ id, name }))}
+            themes={Object.values(THEMES).map(({ id, name, palette }) => ({ id, name, palette }))}
             host={host}
           />
         )}
