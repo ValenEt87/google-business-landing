@@ -44,6 +44,17 @@ Todas libres (licencia OFL) y autoalojables.
 
 El color principal lo elige cada dueño. El diseño tiene que funcionar con colores claros y oscuros: probar al menos con un salvia, un terracota, un azul y un violeta. En la implementación se calcula automáticamente si el texto sobre el botón va claro u oscuro.
 
+## Fotos de celular: el caso normal
+El usuario típico tiene fotos **sacadas con el celular**: buenas, pero no profesionales, de resolución media, con luz y tono desparejos entre sí, y muchas verticales. El tema tiene que hacerlas ver bien, no exponer sus defectos:
+- **Nunca a pantalla completa** ni como fondo gigante: se ven pixeladas y resaltan la diferencia con una foto profesional.
+- Tamaños moderados, dentro de **formas redondeadas** con recorte fijo (`object-fit: cover`), así todas quedan con la misma proporción aunque vengan distintas.
+- Un **tratamiento común** que unifique: un velo muy sutil del color cálido de fondo o una leve baja de saturación. Que se note el sistema, no el filtro.
+- Tolerar **verticales**: el retrato de la portada y los huecos de la galería tienen que funcionar con fotos verticales.
+- La galería pasa a ser un detalle secundario (2 a 4 fotos), no una sección protagonista.
+- En la Etapa 3 (subida de imágenes): comprimir, recortar a tamaños fijos y avisar si una foto es demasiado chica.
+
+Perfil de referencia con contenido completo: [`persona-lucia.md`](persona-lucia.md).
+
 ## Estructura, sección por sección
 
 **1. Portada (dividida)**
