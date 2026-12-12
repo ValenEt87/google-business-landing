@@ -166,13 +166,13 @@ export default function BienestarTheme({ content }: { content: SiteContent }) {
           </div>
         </section>
 
-        {/* Sobre mí / nosotros — las fotos de la galería acompañan acá, con contexto */}
+        {/* Sobre mí / nosotros: título arriba; debajo, fotos y texto alineados al mismo borde superior */}
         {(business.description || images.length > 0) && (
-          <section className="grid gap-8 py-20 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
-            <div>
-              <SectionTitle>{solo ? "Sobre mí" : "Sobre nosotros"}</SectionTitle>
+          <section className="py-20">
+            <SectionTitle>{solo ? "Sobre mí" : "Sobre nosotros"}</SectionTitle>
+            <div className={`mt-10 grid gap-8 md:gap-16 ${images.length > 0 ? "md:grid-cols-[0.8fr_1.2fr]" : ""}`}>
               {images.length > 0 && (
-                <div className="mt-10 hidden grid-cols-2 gap-3 md:grid">
+                <div className="order-2 grid grid-cols-2 content-start gap-3 md:order-1">
                   {images.map((src, i) => (
                     <div key={src + i} className="tb-photo aspect-[4/5] rounded-[28px]">
                       <img src={src} alt={`${business.name} — foto ${i + 1}`} loading="lazy" />
@@ -180,19 +180,10 @@ export default function BienestarTheme({ content }: { content: SiteContent }) {
                   ))}
                 </div>
               )}
-            </div>
-            <div>
               {business.description && (
-                <p className="max-w-[62ch] whitespace-pre-line text-lg leading-[1.7] text-[var(--tb-ink)]/90">{business.description}</p>
-              )}
-              {images.length > 0 && (
-                <div className="mt-10 grid grid-cols-2 gap-3 md:hidden">
-                  {images.map((src, i) => (
-                    <div key={src + i} className="tb-photo aspect-[4/5] rounded-[24px]">
-                      <img src={src} alt={`${business.name} — foto ${i + 1}`} loading="lazy" />
-                    </div>
-                  ))}
-                </div>
+                <p className="order-1 max-w-[62ch] whitespace-pre-line text-lg leading-[1.7] text-[var(--tb-ink)]/90 md:order-2">
+                  {business.description}
+                </p>
               )}
             </div>
           </section>

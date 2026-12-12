@@ -8,7 +8,7 @@ Para arrancar una etapa en Claude Code, copiá su **prompt de arranque**.
 | # | Etapa | Estado |
 |---|---|---|
 | 1 | Base técnica | ✅ Hecha (PR #1) |
-| 2 | Primer tema: profesionales y bienestar | 🟡 Borrador implementado, esperando devolución de Valentín |
+| 2 | Primer tema: profesionales y bienestar | ✅ Hecha (PR #4) — quedan ideas abiertas |
 | 3 | Subida de imágenes | Pendiente |
 | 4 | Lanzamiento (deploy, dominio, legales) | Pendiente |
 | 5 | Validación con negocios reales | Pendiente |
@@ -33,7 +33,11 @@ Next 16 + Prisma 7 + login simple con Google, modelo `Site` (slug, estado, tema,
 - El dueño personaliza **tema + color principal**.
 - Profesional y confiable · sans redondeada · portada dividida texto + foto · acción principal WhatsApp · neutros cálidos · formas muy redondeadas · sin foto → forma abstracta con el color principal.
 
-**Estado:** hay un **borrador implementado** (rama `etapa-2-tema-bienestar`) con el contenido de Lucía. Próximo paso: devolución de Valentín sobre el borrador (o su diseño en Figma/Framer) y ajustes. Pendiente del alcance: selector de tema con miniatura.
+**Estado:** ✅ implementado (PR #4) y aprobado por Valentín. Incluye botón principal configurable (texto + WhatsApp con mensaje o link), servicios numerados con "Consultar", fotos junto a "Sobre mí" y paleta curada de 6 colores.
+
+**Ideas abiertas (retomar más adelante):**
+- Servicios: a Valentín todavía no lo termina de convencer. Idea a explorar: fondo con color dinámico por tarjeta (variaciones del color principal).
+- Selector de tema con miniatura (no urgente mientras haya un solo tema).
 
 **Alcance:**
 - Implementar el tema replicando el diseño con fidelidad.
