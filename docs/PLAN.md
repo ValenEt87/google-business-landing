@@ -57,12 +57,28 @@ Next 16 + Prisma 7 + login simple con Google, modelo `Site` (slug, estado, tema,
 
 ## Etapa 3 — Subida de imágenes
 
-**Decidir antes:** dónde se guardan (Vercel Blob o Cloudflare R2; ambos con capa gratis).
+**Decidir antes:** dónde se guardan. Comparación (dic 2026):
+
+| | Vercel Blob | Cloudflare R2 |
+|---|---|---|
+| Gratis por mes | 1 GB guardado, 10 GB de transferencia, 2.000 subidas (Hobby). En Pro: 5 GB y 100 GB | 10 GB guardado, 1 M de escrituras, 10 M de lecturas, transferencia sin costo |
+| Después de lo gratis | USD 0,023/GB guardado; USD 0,05/GB transferido | USD 0,015/GB guardado; transferencia gratis |
+| Dominio para servir las fotos | URL propia de Vercel, sin configurar nada | Para producción, un dominio **propio administrado en Cloudflare** (la URL `r2.dev` es solo para pruebas y tiene límite de uso). El dominio de Alba Estudios no sirve sin mover su DNS |
+| Integración | SDK oficial (`@vercel/blob`), subida directa desde el navegador | API compatible con S3 + URLs firmadas; más configuración |
+| Encaja mejor con | Hosting en Vercel | Hosting en Cloudflare |
+
+**Uso estimado:** 100 sitios × 5 fotos × ~300 KB (comprimidas al subir) ≈ 150 MB. Entra holgado en cualquiera de las dos capas gratis.
+
+**Recomendación:** decidir junto con el hosting (Etapa 4):
+- **Vercel (Pro, USD 20/mes al lanzar) + Blob:** lo más simple, sin tocar DNS (el subdominio de Alba Estudios va por CNAME). Recomendado.
+- **Cloudflare + R2:** casi USD 0, pero obliga a tener un dominio propio para Autores administrado en Cloudflare (~USD 10/año) y suma fricción técnica con Next.js.
+
+En ambos casos: **redimensionar y comprimir en el navegador antes de subir** (máx. ~1600 px, WebP), así se gasta poco espacio y no dependemos de servicios pagos de optimización de imágenes.
 
 **Alcance:** subir fotos desde el panel (galería, y logo o foto de portada si el tema lo usa), redimensionar y comprimir, límite de tamaño y cantidad por sitio, borrar las que se quitan.
 
 **Prompt de arranque:**
-> Leé CLAUDE.md y la Etapa 3 de docs/PLAN.md. Proponé cómo implementar la subida de imágenes comparando Vercel Blob y Cloudflare R2 (costo, límites, complejidad) y esperá mi decisión antes de programar. Rama `etapa-3-imagenes`.
+> Leé CLAUDE.md y la Etapa 3 de docs/PLAN.md (la comparación Blob/R2 ya está hecha). Elegí: [Vercel Blob | Cloudflare R2]. Armá un plan para la subida de imágenes (galería y foto principal, compresión en el navegador, límites por sitio, borrar las que se quitan) y esperá mi aprobación. Rama `etapa-3-imagenes`.
 
 ---
 
