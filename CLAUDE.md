@@ -1,3 +1,4 @@
+@AGENTS.md
 # Autores — contexto para Claude Code
 
 ## Qué es
