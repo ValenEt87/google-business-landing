@@ -1,6 +1,7 @@
 import type { ComponentType } from "react"
 import type { SiteContent } from "@/lib/site-content"
 import BaseTheme from "./base/BaseTheme"
+import BienestarTheme from "./bienestar/BienestarTheme"
 
 /**
  * Registro de temas. Cada tema es un componente que recibe el mismo `content`.
@@ -16,6 +17,12 @@ export type Theme = {
 }
 
 export const THEMES: Record<string, Theme> = {
+  bienestar: {
+    id: "bienestar",
+    name: "Bienestar",
+    description: "Para profesionales y bienestar: cercano, claro y confiable.",
+    component: BienestarTheme,
+  },
   base: {
     id: "base",
     name: "Base (provisorio)",
@@ -24,7 +31,8 @@ export const THEMES: Record<string, Theme> = {
   },
 }
 
-export const DEFAULT_THEME = "base"
+// Tema para sitios nuevos y para temas que ya no existan
+export const DEFAULT_THEME = "bienestar"
 
 export function getTheme(id: string): Theme {
   return THEMES[id] ?? THEMES[DEFAULT_THEME]

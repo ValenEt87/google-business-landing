@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { useState, useTransition } from "react"
+import { onColor } from "@/lib/color"
 import { DAYS, DAY_LABELS, type Day, type SiteContent } from "@/lib/site-content"
 import { saveSite, setPublished } from "./actions"
 
@@ -165,7 +166,7 @@ export default function SiteEditor({ site, themes, host }: Props) {
               />
             </div>
           </Field>
-          <Field label="Tema" hint="Los temas definitivos se suman próximamente.">
+          <Field label="Tema">
             <select
               value={theme}
               onChange={(e) => {
@@ -180,6 +181,34 @@ export default function SiteEditor({ site, themes, host }: Props) {
                 </option>
               ))}
             </select>
+          </Field>
+          <Field label="Color principal" hint="Se usa en botones y detalles. El texto del botón se ajusta solo para que se lea bien.">
+            <div className="flex items-center gap-3">
+              <input
+                type="color"
+                value={content.brand.primaryColor}
+                onChange={(e) => update((c) => ({ ...c, brand: { primaryColor: e.target.value.toUpperCase() } }))}
+                className="h-10 w-14 cursor-pointer rounded-lg border border-stone-300 bg-white p-1"
+                aria-label="Elegir color principal"
+              />
+              <input
+                value={content.brand.primaryColor}
+                onChange={(e) => {
+                  const v = e.target.value.trim()
+                  if (/^#[0-9a-fA-F]{0,6}$/.test(v)) update((c) => ({ ...c, brand: { primaryColor: v.toUpperCase() } }))
+                }}
+                className={`${inputClass} w-32 font-mono`}
+                maxLength={7}
+              />
+              {/^#[0-9A-F]{6}$/.test(content.brand.primaryColor) && (
+                <span
+                  className="rounded-full px-4 py-2 text-sm font-medium"
+                  style={{ background: content.brand.primaryColor, color: onColor(content.brand.primaryColor) }}
+                >
+                  Pedir turno
+                </span>
+              )}
+            </div>
           </Field>
         </div>
       </section>
@@ -197,7 +226,37 @@ export default function SiteEditor({ site, themes, host }: Props) {
             <input value={content.business.tagline} onChange={(e) => setBusiness({ tagline: e.target.value })} maxLength={140} className={inputClass} />
           </Field>
         </div>
-        <Field label="Sobre nosotros">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Foto principal" hint="Link a una foto tuya o de tu espacio. Si no tenés, se muestra una forma con tu color.">
+            <input value={content.business.photo} placeholder="https://..." onChange={(e) => setBusiness({ photo: e.target.value })} className={inputClass} />
+          </Field>
+          <Field label="Modalidad de atención">
+            <div className="flex gap-6 py-2">
+              {(["online", "presencial"] as const).map((m) => (
+                <label key={m} className="flex cursor-pointer items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={content.business.modality[m]}
+                    onChange={(e) => setBusiness({ modality: { ...content.business.modality, [m]: e.target.checked } })}
+                    className="h-4 w-4 accent-stone-900"
+                  />
+                  {m === "online" ? "Online" : "Presencial"}
+                </label>
+              ))}
+            </div>
+          </Field>
+        </div>
+        <Field label="¿Trabajás solo o en equipo?" hint="Define si la sección se llama “Sobre mí” o “Sobre nosotros”.">
+          <select
+            value={content.business.aboutTitle}
+            onChange={(e) => setBusiness({ aboutTitle: e.target.value as "mi" | "nosotros" })}
+            className={`${inputClass} sm:w-72`}
+          >
+            <option value="mi">Solo/a → “Sobre mí”</option>
+            <option value="nosotros">En equipo → “Sobre nosotros”</option>
+          </select>
+        </Field>
+        <Field label={content.business.aboutTitle === "mi" ? "Sobre mí" : "Sobre nosotros"}>
           <textarea value={content.business.description} onChange={(e) => setBusiness({ description: e.target.value })} maxLength={1500} rows={5} className={inputClass} />
         </Field>
       </Card>
@@ -322,6 +381,33 @@ export default function SiteEditor({ site, themes, host }: Props) {
         <Field label="Dirección">
           <input value={location.address} onChange={(e) => setSection("location", { address: e.target.value })} maxLength={200} className={inputClass} />
         </Field>
+      </Card>
+
+      {/* Preguntas frecuentes */}
+      <Card
+        title="Preguntas frecuentes"
+        description="Las dudas que más te hacen: duración, pagos, cómo es la primera vez…"
+        toggle={<Toggle checked={content.sections.faq.enabled} onChange={(enabled) => setSection("faq", { enabled })} />}
+      >
+        {content.sections.faq.items.map((item, i) => {
+          const items = content.sections.faq.items
+          const setItem = (patch: Partial<typeof item>) => setSection("faq", { items: items.map((it, j) => (j === i ? { ...it, ...patch } : it)) })
+          return (
+            <div key={i} className="grid gap-2 rounded-xl border border-stone-200 p-3">
+              <div className="flex gap-2">
+                <input value={item.question} placeholder="Pregunta" onChange={(e) => setItem({ question: e.target.value })} className={inputClass} />
+                <RemoveButton onClick={() => setSection("faq", { items: items.filter((_, j) => j !== i) })} />
+              </div>
+              <textarea value={item.answer} placeholder="Respuesta" rows={2} onChange={(e) => setItem({ answer: e.target.value })} className={inputClass} />
+            </div>
+          )
+        })}
+        <AddButton
+          disabled={content.sections.faq.items.length >= 15}
+          onClick={() => setSection("faq", { items: [...content.sections.faq.items, { question: "", answer: "" }] })}
+        >
+          + Agregar pregunta
+        </AddButton>
       </Card>
 
       {/* Testimonios */}

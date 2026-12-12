@@ -1,5 +1,7 @@
-// Datos de ejemplo para desarrollo: crea un usuario demo y el sitio publicado de Crecia Bollería.
-// Uso: npm run db:seed  → después abrí http://localhost:3000/crecia-bolleria
+// Datos de ejemplo para desarrollo: crea un usuario demo y dos sitios publicados:
+// - /crecia-bolleria (tema base)
+// - /lucia-benitez (tema bienestar; perfil ficticio de docs/temas/persona-lucia.md)
+// Uso: npm run db:seed
 import "dotenv/config"
 import { PrismaPg } from "@prisma/adapter-pg"
 import { PrismaClient } from "../src/generated/prisma/client"
@@ -65,6 +67,67 @@ const crecia: SiteContentInput = {
   },
 }
 
+// Perfil de referencia del tema Bienestar (ficticio). Sin foto principal a propósito:
+// así se ve la forma abstracta. Para probar con foto, pegá un link en el panel.
+const lucia: SiteContentInput = {
+  business: {
+    name: "Lucía Benítez",
+    tagline: "Terapia para adultos y adolescentes, con un enfoque cercano y profesional.",
+    category: "Psicóloga",
+    aboutTitle: "mi",
+    photo: "",
+    modality: { online: true, presencial: true },
+    description:
+      "Soy Licenciada en Psicología por la Universidad de Buenos Aires y trabajo con adultos y adolescentes desde un enfoque integrativo.\n\nAcompaño procesos de ansiedad, estrés, cambios vitales y vínculos. Creo en una terapia clara, sin vueltas, en la que entiendas qué estamos haciendo y para qué.\n\nAtiendo en un consultorio en Palermo y también online, para que puedas sostener el espacio estés donde estés.",
+  },
+  brand: { primaryColor: "#4F7A6A" },
+  contact: {
+    whatsapp: "5491100000000",
+    phone: "",
+    email: "hola@lucia-psicologa.example",
+    instagram: "https://instagram.com/",
+    facebook: "",
+    website: "",
+  },
+  sections: {
+    gallery: { enabled: true, images: [photo("lucia-consultorio", 900, 1125), photo("lucia-detalle", 900, 1125)] },
+    services: {
+      enabled: true,
+      title: "Cómo puedo acompañarte",
+      items: [
+        { name: "Terapia individual para adultos", description: "Sesiones semanales para trabajar lo que te preocupa a tu ritmo.", price: "50 min" },
+        { name: "Terapia para adolescentes", description: "Un espacio propio para adolescentes de 13 a 18 años, con entrevistas con la familia cuando hace falta.", price: "50 min" },
+        { name: "Terapia online", description: "La misma calidad de atención, por videollamada.", price: "50 min" },
+        { name: "Primera entrevista", description: "Un encuentro para conocernos y ver si este espacio es para vos.", price: "40 min" },
+      ],
+    },
+    hours: {
+      enabled: true,
+      timezone: "America/Argentina/Buenos_Aires",
+      schedule: [
+        { day: "lunes", open: "14:00", close: "20:00" },
+        { day: "martes", open: "14:00", close: "20:00" },
+        { day: "miercoles", open: "14:00", close: "20:00" },
+        { day: "jueves", open: "14:00", close: "20:00" },
+        { day: "viernes", open: "09:00", close: "13:00" },
+      ],
+      note: "Atención con turno previo.",
+    },
+    location: { enabled: true, address: "Palermo, CABA" },
+    faq: {
+      enabled: true,
+      items: [
+        { question: "¿Cuánto dura cada sesión?", answer: "50 minutos. La primera entrevista dura alrededor de 40." },
+        { question: "¿Con qué frecuencia son las sesiones?", answer: "En general, una vez por semana. Lo definimos juntos según lo que necesites." },
+        { question: "¿Atendés por obra social?", answer: "Atiendo de forma particular. Si tu prepaga tiene reintegro, te doy la factura para que lo gestiones." },
+        { question: "¿Cómo es la terapia online?", answer: "Por videollamada, desde un lugar tranquilo donde puedas hablar con privacidad. Te paso el link antes de cada sesión." },
+        { question: "¿Cómo pido un turno?", answer: "Escribime por WhatsApp y coordinamos un horario para la primera entrevista." },
+      ],
+    },
+    testimonials: { enabled: false, items: [] },
+  },
+}
+
 async function main() {
   const content = siteContentSchema.parse(crecia)
   const user = await prisma.user.upsert({
@@ -77,7 +140,13 @@ async function main() {
     update: { content, status: "PUBLISHED" },
     create: { slug: "crecia-bolleria", status: "PUBLISHED", theme: "base", content, ownerId: user.id },
   })
-  console.log("✔ Sitio de ejemplo listo: /crecia-bolleria")
+  const luciaContent = siteContentSchema.parse(lucia)
+  await prisma.site.upsert({
+    where: { slug: "lucia-benitez" },
+    update: { content: luciaContent, status: "PUBLISHED", theme: "bienestar" },
+    create: { slug: "lucia-benitez", status: "PUBLISHED", theme: "bienestar", content: luciaContent, ownerId: user.id },
+  })
+  console.log("✔ Sitios de ejemplo listos: /crecia-bolleria y /lucia-benitez")
 }
 
 main()

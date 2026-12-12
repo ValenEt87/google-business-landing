@@ -7,7 +7,7 @@ import { getCurrentUser } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { emptySiteContent, siteContentSchema } from "@/lib/site-content"
 import { slugify, validateSlug } from "@/lib/slug"
-import { THEMES } from "@/themes"
+import { DEFAULT_THEME, THEMES } from "@/themes"
 
 export type ActionResult = { ok: true; message?: string } | { ok: false; error: string }
 
@@ -46,6 +46,7 @@ export async function createSite(formData: FormData) {
     await prisma.site.create({
       data: {
         slug: await availableSlug(name.data),
+        theme: DEFAULT_THEME,
         ownerId: user.id,
         content: emptySiteContent(name.data),
       },
